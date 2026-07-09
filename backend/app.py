@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Depends ,HTTPException
 from sqlalchemy.orm import Session
 from typing import List
-from database import engine, get_db, Base
+from db import engine, get_db, Base
 import models
 import schemas
 
