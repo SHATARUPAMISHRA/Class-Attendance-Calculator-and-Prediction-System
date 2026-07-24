@@ -1,4 +1,6 @@
 from fastapi import FastAPI, Depends ,HTTPException
+from passlib.context import CryptContext
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from typing import List
 from db import engine, get_db, Base
@@ -13,6 +15,14 @@ app = FastAPI(
     version="1.0.0"
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 @app.get("/")
 def read_root():
     return {"message": "Class Attendance Calculator and Prediction System API is running!"}
@@ -114,3 +124,44 @@ def get_course_stats(course_id: int, db: Session = Depends(get_db)):
         must_attend=must_attend,
         status=status
     )
+@app.delete("/courses/{course_id}")
+def delete_course(course_id: int, db: Session = Depends(get_db)):
+    course = db.query(models.Course).filter(models.Course.course_id == course_id).first()
+    if not course:
+        raise HTTPException(status_code=404, detail="Course not found")
+
+    db.delete(course)
+    db.commit()
+    return {"message": "Course deleted successfully"}
+@app.post("/auth/register", response_model=schemas.UserResponse)
+def register(user: schemas.UserRegister, db: Session = Depends(get_db)):
+    existing = db.query(models.User).filter(models.User.name == user.name).first()
+    if existing:
+        raise HTTPException(status_code=400, detail="That name is already taken")
+
+    hashed_password = pwd_context.hash(user.password)
+    new_user = models.User(
+        name=user.name,
+        email=f"{user.name.lower().replace(' ', '_')}@local.attendance",
+        password_hash=hashed_password
+    )
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    return new_user
+
+@app.post("/auth/login", response_model=schemas.UserResponse)
+def login(user: schemas.UserLogin, db: Session = Depends(get_db)):
+    existing_user = db.query(models.User).filter(models.User.name == user.name).first()
+    if not existing_user or not pwd_context.verify(user.password, existing_user.password_hash):
+        raise HTTPException(status_code=401, detail="Incorrect name or password")
+    return existing_user
+@app.get("/users/{user_id}/attendance-calendar")
+def get_attendance_calendar(user_id: int, db: Session = Depends(get_db)):
+    logs = (
+        db.query(models.AttendanceLog)
+        .join(models.Course, models.AttendanceLog.course_id == models.Course.course_id)
+        .filter(models.Course.user_id == user_id)
+        .all()
+    )
+    return [{"date": log.class_date.isoformat(), "status": log.status} for log in logs]

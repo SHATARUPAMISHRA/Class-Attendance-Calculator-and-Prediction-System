@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Detail</title>
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@400,500,700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="detail-topnav">
+            <a href="index.html" class="back-link">&larr; Back to Dashboard</a>
+            <button id="delete-course-btn" class="btn-danger">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                Delete Course
+            </button>
+        </div>
+
+        <div id="course-header"></div>
+        <div id="warning-banner" class="warning-banner hidden"></div>
+
+        <div class="card-section">
+            <h2>Log Attendance</h2>
+            <form id="log-attendance-form">
+                <label for="attendance-date">Date</label>
+                <input type="date" id="attendance-date" required>
+
+                <label>Status</label>
+                <div class="status-toggle">
+                    <button type="button" id="status-present" class="status-btn present active">Present</button>
+                    <button type="button" id="status-absent" class="status-btn absent">Absent</button>
+                </div>
+                <input type="hidden" id="attendance-status" value="present">
+
+                <button type="submit" class="btn-primary" style="margin-top: 1.25rem;">Log Class</button>
+            </form>
+        </div>
+
+        <div class="card-section">
+            <h2>What-If Calculator</h2>
+            <p class="course-meta" style="text-align:left;">If I miss <input type="number" id="whatif-misses" value="0" min="0" style="width: 50px; display: inline-block;"> more classes, my attendance will be:</p>
+            <div id="whatif-result" class="percentage" style="margin-top: 0.5rem;"></div>
+            <p class="course-meta" style="margin-top: 1.5rem; text-align:left;" id="recovery-message"></p>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/course.js"></script>
+</body>
+</html>

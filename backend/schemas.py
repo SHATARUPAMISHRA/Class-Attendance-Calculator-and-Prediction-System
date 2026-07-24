@@ -36,3 +36,17 @@ class CourseStats(BaseModel):
     can_miss: int
     must_attend: int
     status: str
+class UserLogin(BaseModel):
+    name: str
+    password: str
+
+class UserRegister(BaseModel):
+    name: str
+    password: str
+
+class UserResponse(BaseModel):
+    user_id: int
+    name: str
+
+    class Config:
+        from_attributes = True
